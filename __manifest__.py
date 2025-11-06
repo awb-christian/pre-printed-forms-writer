@@ -11,6 +11,7 @@
         'security/ir.model.access.csv',
         'views/manpower_request_views.xml',
         'views/manpower_menu.xml',
+        'views/hr_department_views.xml',
         'views/pre_printed_form_views.xml',
         'views/overlay_text_item_views.xml',
         'views/overlay_config_item_views.xml',

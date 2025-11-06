@@ -74,4 +74,12 @@
               action="action_manpower_request_kanban" 
               sequence="10"/>
 
+    <!-- Department Management Menu -->
+    <menuitem id="menu_manpower_departments" 
+              name="Departments" 
+              parent="menu_manpower_main" 
+              action="action_hr_department_management" 
+              sequence="30"
+              groups="hr.group_hr_user"/>
+
 </odoo>
