@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Department Tree View -->
+    <record id="view_hr_department_tree" model="ir.ui.view">
+        <field name="name">hr.department.tree</field>
+        <field name="model">hr.department</field>
+        <field name="arch" type="xml">
+            <tree string="Departments" editable="bottom" decoration-success="approval_state=='approved'" decoration-warning="approval_state=='pending_approval'" decoration-danger="approval_state=='rejected'">
+                <field name="name" required="1"/>
+                <field name="parent_id"/>
+                <field name="manager_id"/>
+                <field name="approval_state" widget="badge" decoration-success="approval_state=='approved'" decoration-warning="approval_state=='pending_approval'" decoration-danger="approval_state=='rejected'"/>
+                <field name="modified_date" readonly="1"/>
+                <field name="modified_by" readonly="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Department Form View -->
+    <record id="view_hr_department_form" model="ir.ui.view">
+        <field name="name">hr.department.form</field>
+        <field name="model">hr.department</field>
+        <field name="arch" type="xml">
+            <form string="Department">
+                <header>
+                    <button name="action_submit_for_approval" string="Submit for Approval" type="object" 
+                            class="btn-primary" 
+                            attrs="{'invisible': [('approval_state', '!=', 'draft'), ('approval_required', '=', False)]}"/>
+                    <button name="action_approve_changes" string="Approve" type="object" 
+                            class="btn-success" 
+                            attrs="{'invisible': [('approval_state', '!=', 'pending_approval')]}"/>
+                    <button name="action_reject_changes" string="Reject" type="object" 
+                            class="btn-danger" 
+                            attrs="{'invisible': [('approval_state', '!=', 'pending_approval')]}"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" 
+                            class="btn-secondary" 
+                            attrs="{'invisible': [('approval_state', 'not in', ['rejected'])]}"/>
+                    <field name="approval_state" widget="statusbar" statusbar_visible="draft,pending_approval,approved,rejected"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(hr.action_hr_employee)d" type="action" class="oe_stat_button" icon="fa-users" context="{'search_default_department_id': active_id}">
+                            <field name="member_ids" widget="statinfo" string="Employees"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Department Name" required="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="complete_name" readonly="1" attrs="{'invisible': [('parent_id', '=', False)]}"/>
+                            <field name="parent_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="manager_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                        </group>
+                        <group>
+                            <field name="approval_required"/>
+                            <field name="approval_state" readonly="1"/>
+                            <field name="modified_date" readonly="1" string="Last Modified"/>
+                            <field name="modified_by" readonly="1" string="Modified By"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sub Departments">
+                            <field name="child_ids" nolabel="1">
+                                <tree string="Sub Departments" editable="bottom">
+                                    <field name="name" required="1"/>
+                                    <field name="manager_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                                    <field name="member_ids" widget="many2many_tags"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Approvers">
+                            <group>
+                                <field name="approver_ids" nolabel="1" widget="many2many_tags" options="{'no_create': True, 'no_create_edit': True}"/>
+                            </group>
+                            <group string="Approval Information">
+                                <field name="approval_required" readonly="1"/>
+                                <field name="approval_state" readonly="1"/>
+                                <field name="pending_changes" readonly="1" attrs="{'invisible': [('pending_changes', '=', False)]}"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Department Search View -->
+    <record id="view_hr_department_search" model="ir.ui.view">
+        <field name="name">hr.department.search</field>
+        <field name="model">hr.department</field>
+        <field name="arch" type="xml">
+            <search string="Search Departments">
+                <field name="name"/>
+                <field name="parent_id"/>
+                <field name="manager_id"/>
+                <separator/>
+                <filter string="Requires Approval" name="approval_required" domain="[('approval_required', '=', True)]"/>
+                <filter string="Pending Approval" name="pending_approval" domain="[('approval_state', '=', 'pending_approval')]"/>
+                <filter string="Approved" name="approved" domain="[('approval_state', '=', 'approved')]"/>
+                <filter string="Rejected" name="rejected" domain="[('approval_state', '=', 'rejected')]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Parent Department" name="group_parent" context="{'group_by': 'parent_id'}"/>
+                    <filter string="Manager" name="group_manager" context="{'group_by': 'manager_id'}"/>
+                    <filter string="Approval State" name="group_approval_state" context="{'group_by': 'approval_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Department Action -->
+    <record id="action_hr_department_management" model="ir.actions.act_window">
+        <field name="name">Departments</field>
+        <field name="res_model">hr.department</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_hr_department_search"/>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new department
+            </p>
+            <p>
+                Manage organizational departments, their hierarchy, managers, and approvers.
+                You can edit departments directly from the list view or use the form view for detailed management.
+            </p>
+        </field>
+    </record>
+
+</odoo>
